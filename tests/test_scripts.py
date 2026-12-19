@@ -12,11 +12,25 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from skilllib import render_cursor_rule
+from skilllib import render_cursor_rule, split_frontmatter
 from validate_skills import main, validate
 
 
 class ValidatorTests(unittest.TestCase):
+    def test_duplicate_frontmatter_keys(self):
+        fields = "name: demo\ndescription: A fixture for validator tests\n"
+        for key in ("name", "description"):
+            with self.subTest(key=key):
+                text = f"---\n{fields}{key} : replacement\n---\n# Demo\n"
+                with self.assertRaisesRegex(ValueError, f"duplicate.*{key}"):
+                    split_frontmatter(text)
+
+    def test_unique_frontmatter_keys(self):
+        text = "---\nname: demo\ndescription: Check this: a demo skill\n---\n\n# Demo\n"
+        meta, body = split_frontmatter(text)
+        self.assertEqual(meta, {"name": "demo", "description": "Check this: a demo skill"})
+        self.assertEqual(body, "# Demo\n")
+
     def test_render_cursor_rule_escapes_literal_backslashes(self):
         rule = render_cursor_rule({"description": r"Check C:\tools\bin"}, "# Demo\n")
         self.assertEqual(rule.splitlines()[1], r'description: "Check C:\\tools\\bin"')

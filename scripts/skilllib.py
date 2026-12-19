@@ -22,7 +22,10 @@ def split_frontmatter(text):
         if ":" not in line:
             raise ValueError(f"bad frontmatter line: {line!r}")
         key, value = line.split(":", 1)
-        meta[key.strip()] = value.strip()
+        key = key.strip()
+        if key in ("name", "description") and key in meta:
+            raise ValueError(f"duplicate frontmatter key '{key}'")
+        meta[key] = value.strip()
     return meta, text[end + 5:].lstrip("\n")
 
 
