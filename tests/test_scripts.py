@@ -17,6 +17,10 @@ from validate_skills import main, validate
 
 
 class ValidatorTests(unittest.TestCase):
+    def test_render_cursor_rule_escapes_literal_backslashes(self):
+        rule = render_cursor_rule({"description": r"Check C:\tools\bin"}, "# Demo\n")
+        self.assertEqual(rule.splitlines()[1], r'description: "Check C:\\tools\\bin"')
+
     def test_description_length_boundaries(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
