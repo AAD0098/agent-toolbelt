@@ -317,6 +317,37 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("skills/demo: SKILL.md: read failed", stderr.getvalue())
             self.assertFalse((folder / "rule.mdc").exists())
 
+    def test_refresh_skips_unreadable_rule_and_updates_next_skill(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folders = [Path(temp) / name for name in ("first", "second")]
+            description = "A fixture for validator tests"
+            for folder in folders:
+                folder.mkdir()
+                (folder / "SKILL.md").write_text(
+                    f"---\nname: {folder.name}\ndescription: {description}\n---\n\n# Demo\n",
+                    encoding="utf-8",
+                )
+            blocked = folders[0] / "rule.mdc"
+            blocked.write_bytes(b"keep this rule")
+            real_read = Path.read_text
+
+            def read(path, *args, **kwargs):
+                if path == blocked:
+                    raise PermissionError("access denied")
+                return real_read(path, *args, **kwargs)
+
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=folders), redirect_stderr(stderr):
+                with patch.object(Path, "read_text", read):
+                    self.assertEqual(main(["--refresh"]), 1)
+            self.assertIn("skills/first: rule.mdc: access denied", stderr.getvalue())
+            self.assertNotIn("Traceback", stderr.getvalue())
+            self.assertEqual(blocked.read_bytes(), b"keep this rule")
+            self.assertEqual(
+                (folders[1] / "rule.mdc").read_text(encoding="utf-8"),
+                render_cursor_rule({"description": description}, "# Demo\n"),
+            )
+
     def test_unwritable_rule_does_not_stop_refresh_of_later_skills(self):
         with tempfile.TemporaryDirectory() as temp:
             first = Path(temp) / "demo"
