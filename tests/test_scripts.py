@@ -590,6 +590,28 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual((rules / f"{name}.mdc").read_bytes(),
                                  (ROOT / "skills" / name / "rule.mdc").read_bytes(), name)
 
+    def test_cursor_install_from_checkout_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp) / "toolbelt checkout"
+            installer = checkout / "scripts" / "install.sh"
+            installer.parent.mkdir(parents=True)
+            installer.write_bytes((ROOT / "scripts" / "install.sh").read_bytes())
+            for name in ("selected", "other"):
+                skill = checkout / "skills" / name
+                skill.mkdir(parents=True)
+                (skill / "rule.mdc").write_bytes(f"{name} rule\n".encode())
+
+            project = Path(temp) / "project"
+            project.mkdir()
+            result = subprocess.run(
+                ["bash", str(installer), "cursor", "selected"],
+                cwd=project, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rules = project / ".cursor" / "rules"
+            self.assertEqual(list(rules.iterdir()), [rules / "selected.mdc"])
+            self.assertEqual((rules / "selected.mdc").read_bytes(), b"selected rule\n")
+
     def test_cursor_install_from_project_path_with_spaces(self):
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp) / "my project"
