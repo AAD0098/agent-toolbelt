@@ -77,6 +77,15 @@ Run this inside your project:
 
 This copies `rule.mdc` files into `.cursor/rules/`. They are "agent requested" rules: The editor attaches one when its description matches your request, or you can `@`-mention it.
 
+### Remove one installed skill
+
+To remove `commit-message` from one project, open that project's root and find the copy for your install target:
+
+- Claude (`--project`): `.claude/skills/commit-message/SKILL.md`
+- Cursor: `.cursor/rules/commit-message.mdc`
+
+Check the file for local edits you want to keep, then delete only that file. Leave the surrounding folders, neighboring files, and the original `agent-toolbelt` checkout intact.
+
 ### Use project instructions
 
 Paste the body of a `SKILL.md` into your `AGENTS.md`, or start from [`snippets/AGENTS.md`](snippets/AGENTS.md) for ready-made project-instructions blocks.
