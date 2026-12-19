@@ -46,6 +46,16 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - Review the generated diff for unexpected changes before committing, then run the check command.
 ```
 
+## Downloaded build artifacts
+
+```markdown
+## Verify the build
+- Find [expected filenames, e.g. report.pyz] in [CI workflow, job and artifact name] for the commit under review. Stop and report any missing files.
+- Download the trusted build into a new empty directory outside the checkout. Use a clean runtime with no editable installs or search paths pointing to the source tree.
+- From that directory, run [smoke command using the downloaded file, e.g. python3 -I ./report.pyz --version]. Check for exit code 0 and [expected output, e.g. the version built by CI].
+- Report the CI run, filename and actual result. If the check fails, keep the downloaded files intact and skip any local rebuild.
+```
+
 ## Working agreement
 
 ```markdown
