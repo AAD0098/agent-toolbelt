@@ -13,6 +13,17 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - Entry points: `[src/index.ts]`
 ```
 
+## Environment setup
+
+```markdown
+## Environment setup
+- Find variable names in `[e.g. .env.example]`.
+- For local development, set [required development variable names].
+- For tests, set [required test variable names]. Use dummy values in examples when supported.
+- From the repository root, run `[environment setup or validation command]`.
+- If variables are missing, report their names only. Never print their values or dump the environment.
+```
+
 ## Monorepo checks
 
 ```markdown
