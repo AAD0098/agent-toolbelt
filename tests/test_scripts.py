@@ -130,6 +130,26 @@ class ValidatorTests(unittest.TestCase):
                     "skills/other: missing SKILL.md",
                 ])
 
+    def test_validation_reports_stale_rule_without_rewriting_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            rule = folder / "rule.mdc"
+            stale = b"stale rule\r\n"
+            rule.write_bytes(stale)
+
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=[folder]), redirect_stderr(stderr):
+                self.assertEqual(main([]), 1)
+
+            self.assertIn("skills/demo: rule.mdc is out of date", stderr.getvalue())
+            self.assertIn("python3 scripts/validate_skills.py --refresh", stderr.getvalue())
+            self.assertEqual(rule.read_bytes(), stale)
+
     def test_invalid_skill_source_prevents_rule_refresh(self):
         with tempfile.TemporaryDirectory() as temp:
             valid = Path(temp) / "demo"
